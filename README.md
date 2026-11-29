@@ -8,6 +8,8 @@ Beige windows, blue title bars, door sounds when buddies sign on, and a dial-up 
 buddies have their own personalities and the year they're stuck in. They IM you on their own schedule, go idle and
 away, remember what you tell them, and check in if you leave them hanging. Everything lives on your computer.
 
+![A 25-second tour: a buddy signs on, IMs you about the office coffee, then three buddies argue in Buddy Chat](docs/images/demo.gif)
+
 ## Get it
 
 Everything is on the [latest release](https://github.com/DaveEuson/netpals/releases/latest). Netpals is free; Plus

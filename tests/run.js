@@ -49,6 +49,7 @@ const TESTS = [
   { name: "updates", electron: "ui/updates.js" },
   { name: "stress", electron: "ui/stress.js", timeout: 600, only: true }, // long: run it by name
   { name: "screenshots", electron: "ui/screenshots.js", only: true }, // the README's pictures, into docs/images
+  { name: "demo", electron: "ui/demo.js", only: true }, // the demo clip's frames, into tests/out/demo (scripts/demo-clip.js makes the video)
 ];
 
 const argv = process.argv.slice(2);

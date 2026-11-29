@@ -94,6 +94,15 @@ npm test -- screenshots
 Remakes the README's pictures in `docs/images` from the real app, with a staged conversation. Run on a Mac (the
 test workflow does), `mac.png` shows Pinstripe in Lucida Grande, as Mac users see it.
 
+```bash
+npm test -- demo
+node scripts/demo-clip.js
+```
+
+Remakes the README's demo clip: the first stages a conversation and saves each frame to `tests/out/demo`, the second
+(needs [ffmpeg](https://ffmpeg.org) on the PATH) joins them, with the app's own door and IM sounds, into
+`docs/netpals-demo.mp4` (for posting; not committed) and `docs/images/demo.gif` (the README's, silent).
+
 Checks that need the seller's signing key (unlocking Plus) skip on machines that don't have it.
 
 ## Picking a brain

@@ -3,3 +3,4 @@ data/
 *.pem
 dist/
 tests/out/
+docs/netpals-demo.mp4
