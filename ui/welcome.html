@@ -17,7 +17,7 @@
   .line input[type=text], .line input[type=password] { flex: 1; min-width: 0; }
   .pick { align-items: flex-start; }
   .pick input { margin-top: 2px; }
-  .rec { margin-left: 4px; padding: 0 5px; border-radius: 7px; background: var(--ok); color: #fff; font-size: 10px; font-weight: bold; }
+  .rec { margin-left: 4px; color: var(--ok); }
   #machine.warn { background: color-mix(in srgb, var(--hot) 12%, var(--note)); border-color: var(--hot); }
   #machine.warn > svg { color: var(--hot); }
   .pairs { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 10px; align-items: center; }
@@ -58,9 +58,9 @@
   </div>
   <fieldset class="group">
     <legend>Where your buddies think</legend>
-    <label class="check pick"><input type="radio" name="brain" id="b-local"><span><b>On this computer</b> <span class="muted">· free and private, wants a strong computer</span><span class="rec" id="rec-local" hidden>Recommended</span></span></label>
-    <label class="check pick"><input type="radio" name="brain" id="b-or"><span><b>OpenRouter</b> <span class="muted">· over the internet, usually cents a day</span><span class="rec" id="rec-or" hidden>Recommended</span></span></label>
-    <label class="check pick"><input type="radio" name="brain" id="b-claude"><span><b>Claude</b> <span class="muted">· Anthropic's API, about a cent a message</span><span class="rec" id="rec-claude" hidden>Recommended</span></span></label>
+    <label class="check pick"><input type="radio" name="brain" id="b-local"><span><b>On this computer</b> <span class="muted">· free and private, wants a strong computer</span><span class="rec" id="rec-local" hidden>(recommended)</span></span></label>
+    <label class="check pick"><input type="radio" name="brain" id="b-or"><span><b>OpenRouter</b> <span class="muted">· over the internet, usually cents a day</span><span class="rec" id="rec-or" hidden>(recommended)</span></span></label>
+    <label class="check pick"><input type="radio" name="brain" id="b-claude"><span><b>Claude</b> <span class="muted">· Anthropic's API, about a cent a message</span><span class="rec" id="rec-claude" hidden>(recommended)</span></span></label>
     <label class="check pick"><input type="radio" name="brain" id="b-openai"><span><b>ChatGPT</b> <span class="muted">· OpenAI's API, a fraction of a cent a message</span></span></label>
     <label class="check pick"><input type="radio" name="brain" id="b-gemini"><span><b>Gemini</b> <span class="muted">· Google's API, a fraction of a cent a message</span></span></label>
     <span class="tiny muted">Paying for ChatGPT Plus, Claude Pro or Max, or Google AI Pro? Those plans only work in their makers' own apps. Netpals needs an API key, which is billed by what you use.</span>
