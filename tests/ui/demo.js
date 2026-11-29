@@ -70,17 +70,17 @@ t.run(async () => {
   db.updateBuddy(gordo.id, { status: "online" });
   list.reload();
   await sleep(1200);
-  await frame("signon", 2.4, "Now the buddies are AI.", [await shot(list)], [{ file: "door-open.wav", at: 0.1 }]);
+  await frame("signon", 2.9, "Now the buddies are AI.", [await shot(list)], [{ file: "door-open.wav", at: 0.1 }]);
 
   // the IM: he writes first, you answer, he answers
   const chat = await open(main, "chat", { id: String(gordo.id) });
   const say = (role, text) => { main.broadcast("message", { msg: db.addMessage(gordo.id, role, text), buddy: db.buddy(gordo.id) }); db.markRead(gordo.id); };
   const both = async () => { list.reload(); await sleep(700); return [await shot(list), await shot(chat)]; }; // the IM is open, so nothing's unread
   main.broadcast("typing", { id: gordo.id, on: true });
-  await frame("typing", 1.6, "They message you first.", await both());
+  await frame("typing", 1.9, "They message you first.", await both());
   main.broadcast("typing", { id: gordo.id, on: false });
   say("buddy", "per my last IM, the breakroom coffee has achieved sentience.");
-  await frame("line1", 2.6, "They have days of their own.", await both(), [{ file: "im.wav", at: 0.1 }]);
+  await frame("line1", 2.8, "They have days of their own.", await both(), [{ file: "im.wav", at: 0.1 }]);
   say("me", "lol is it friendly");
   await frame("line2", 1.8, "Say anything back.", await both(), [{ file: "im-send.wav", at: 0.1 }]);
   main.broadcast("typing", { id: gordo.id, on: true });
@@ -112,7 +112,7 @@ t.run(async () => {
     shots.push(await shot(list));
   }
   await frame("themes", 2.6, "Dial-Up, Midnight, Bubblegum.", shots);
-  await endCard("end", 4);
+  await endCard("end", 4.8);
 
   fs.writeFileSync(path.join(OUT, "cues.json"), JSON.stringify({ frames }, null, 2));
 });

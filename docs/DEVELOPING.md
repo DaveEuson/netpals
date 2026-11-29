@@ -103,6 +103,12 @@ Remakes the README's demo clip: the first stages a conversation and saves each f
 (needs [ffmpeg](https://ffmpeg.org) on the PATH) joins them, with the app's own door and IM sounds, into
 `docs/netpals-demo.mp4` (for posting; not committed) and `docs/images/demo.gif` (the README's, silent).
 
+For a voice and music, run `node scripts/demo-voice.js` between the two. It uses ElevenLabs, with `ELEVENLABS_API_KEY`
+set in your environment, to make one mp3 per line and a music bed in `tests/out/demo/audio` (a rerun skips what's
+already there, `--redo` spends credits again, `--voice "Jessica"` picks another), and `demo-clip.js` then mixes them in
+(`--no-voice` leaves them out). Each line's start time is set by hand in `demo-voice.js` against the frame durations in
+`tests/ui/demo.js`, so changing a frame's length means moving its lines.
+
 Checks that need the seller's signing key (unlocking Plus) skip on machines that don't have it.
 
 ## Picking a brain
