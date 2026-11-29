@@ -10,8 +10,11 @@ const path = require("path");
 const fs = require("fs");
 // A copy pointed at another data folder (the smoke test, or `npm start` and its data/ folder) is a Netpals of its
 // own: Electron's folder, and with it the one-at-a-time lock below, lives inside that data folder. Otherwise it would
-// hand over to the copy you use, --reset-password and all.
-const ownData = process.env.NETPALS_DATA || (!app.isPackaged && path.join(__dirname, "data"));
+// hand over to the copy you use, --reset-password and all. NETPALS_DATA naming the usual folder isn't another one: an
+// installed copy sets it for itself (below), and the copy Sign Off starts inherits it, which would otherwise give that
+// copy a lock of its own and let a second Netpals start beside it.
+const given = process.env.NETPALS_DATA && path.resolve(process.env.NETPALS_DATA) !== path.resolve(app.getPath("userData")) ? process.env.NETPALS_DATA : "";
+const ownData = given || (!app.isPackaged && path.join(__dirname, "data"));
 if (ownData) app.setPath("userData", path.join(ownData, "electron"));
 // An installed copy keeps its data in AppData, not inside the read-only app bundle.
 if (app.isPackaged) process.env.NETPALS_DATA ||= app.getPath("userData");

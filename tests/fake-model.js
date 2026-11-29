@@ -3,6 +3,7 @@
 // picks a canned answer from the prompt. The model name a test sets in Setup chooses how it behaves:
 //   fake:7b       answers normally          fake:slow    answers after 3 s        fake:error   HTTP 500
 //   fake:empty    answers with nothing       fake:huge    50 KB of rambling        fake:junk    tags, lists, emoji, quotes
+//   fake:think    reasoning, then a lone </think> before the answer (its template opened the block)
 // It also downloads, the way Ollama's /api/pull does: one JSON line per step, a big layer and a small one. A name with
 // "missing" in it isn't in the library; one with "slow" takes 9 s, so a test can stop it. What finishes is listed
 // from then on, untagged names as name:latest the way Ollama lists them.
@@ -46,6 +47,7 @@ function answer(model, system, user) {
   if (/Write your instant-messenger profile/.test(system)) return JSON.stringify(BUDDY.profile);
   if (/away message/i.test(user)) return "out getting snacks";
   if (/one short hello/.test(system)) return "hi!";
+  if (model === "fake:think") return "Okay, they said hi. I should answer as Gordon, deadpan.</think>\n\nhey :) long day?";
   if (model === "fake:empty") return "";
   if (model === "fake:huge") return "so anyway ".repeat(5000);
   if (model === "fake:junk") return '"<note>unclosed note<br> hey!! 🎉🎉 here is a plan:\n1. eat\n2. sleep\n<script>alert(1)</script> as an AI i can\'t';

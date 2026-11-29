@@ -55,8 +55,10 @@ module.exports = function buddies(ctx) {
     const b = prompts.toBuddy(raw, taken());
     const id = db.addBuddy(b);
     broadcast("presence", { buddy: db.buddy(id), from: "offline" }); // new buddies sign on with a door sound
-    // Left the profile blank? They write their own, in the background.
-    if (prompts.blankProfile(b)) ownProfile(b).then((profile) => changed(id, { profile }), (e) => console.warn(`[netpals] no profile: ${e.message}`));
+    // Left the profile blank? They write their own, in the background: kept only if they're still here and nobody
+    // wrote one for them through Edit… meanwhile.
+    if (prompts.blankProfile(b)) ownProfile(b).then((profile) => { const now = db.buddy(id); if (now && prompts.blankProfile(now)) changed(id, { profile }); },
+      (e) => console.warn(`[netpals] no profile: ${e.message}`));
     return { id };
   }));
   // Edit… in Buddy Info: the Add form again, on one buddy. A blank profile keeps the old one.

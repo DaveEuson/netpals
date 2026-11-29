@@ -59,7 +59,7 @@ The license, calendar, weather, Fieldy, Claude, OpenRouter, model loading, ChatG
 day, the Claude brain, the ChatGPT and Gemini brains, window polish, one copy at a time, security, new versions and Report a problem).
 Each runs the real `main.js` under Electron in a throwaway data folder, with windows off-screen, against
 `tests/fake-model.js`: an OpenAI-compatible stand-in that answers in milliseconds and misbehaves on request
-(`fake:error`, `fake:slow`, `fake:empty`, `fake:huge`, `fake:junk`). It downloads too, the way Ollama's `/api/pull`
+(`fake:error`, `fake:slow`, `fake:empty`, `fake:huge`, `fake:junk`, `fake:think`). It downloads too, the way Ollama's `/api/pull`
 does, and loads models the way Ollama's `/api/ps` and `/api/generate` do (slowly, or failing, on request), and the
 tests point `NETPALS_OLLAMA` at it. It's a calendar as well, at `/calendar.ics`, with an appointment
 on right now, and stands in for Open-Meteo, Fieldy's API, Anthropic's Messages API, OpenAI's and Gemini's APIs and

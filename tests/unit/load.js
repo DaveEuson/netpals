@@ -37,6 +37,9 @@ const check = (ok, label) => { console.log(`${ok ? "PASS" : "FAIL"}  ${label}`);
   r = await ask("fake:missing");
   check(r.text && loadsOf("fake:missing") === 1, "a model Ollama doesn't have is left for the answer to report");
 
+  r = await ask("fake:think");
+  check(r.text === "hey :) long day?", `reasoning whose opening tag the model's template wrote doesn't leak into the answer (${JSON.stringify(r.text || r.error)})`);
+
   const before = server.loads.length;
   r = await ask("lm-model", `${host}/lm/v1`);
   check(r.text && server.loads.length === before, "LM Studio, with no /api/ps, is asked straight away");

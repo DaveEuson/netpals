@@ -9,7 +9,7 @@ const tick = (w, on) => js(w, `for (const box of document.querySelectorAll('#mem
 t.run(async () => {
   const list = await t.signedOn();
   check(await until(() => db.buddies().every((b) => b.status === "online"), 30_000), "everyone signs on");
-  await click(list, "chat");
+  await click(list, "room");
   check(await until(() => win("room.html"), 5000), "the Chat button opens Buddy Chat");
   let room = win("room.html"); await t.shown(room); await sleep(900);
   check((await js(room, "[...document.querySelectorAll('#members input')].filter((i) => i.checked).length")) === 3, "the first time, everyone who's around is in");

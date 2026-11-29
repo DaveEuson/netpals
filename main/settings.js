@@ -13,7 +13,7 @@ const FILTERS = [{ name: "Netpals theme", extensions: ["json"] }];
 // Settings only main sets: the key goes through license:set, away through away:set, the room through room:members,
 // and the rest is bookkeeping. A page asking to set one is ignored.
 const MAIN_ONLY = ["license", "connected", "bounds", "autoAway", "gpuAway", "awayMessage", "awaySince", "awayUntil", "lastAwayText", "lastAwayMinutes",
-  "lastDropDay", "detect", "chatRoom", "updateSkipped"];
+  "lastDropDay", "detect", "chatRoom", "updateSkipped", "lastBuddyId"];
 
 module.exports = function settings(ctx) {
   const { db, llm, license, attempt, broadcast, wins } = ctx;
@@ -92,7 +92,9 @@ module.exports = function settings(ctx) {
         { role: "buddy", text: "hey! long time no talk, what are you up to", ts: now - 300_000 },
         { role: "me", text: "not much, just got back from the store. you?", ts: now - 240_000 },
         { role: "buddy", text: "same old. did you get anything good", ts: now - 180_000 }] }) : "Say hi.";
-      if (!timed.has(key)) timed.set(key, machine.replySeconds(cfg, prompt, (o) => llm.chat(o, cfg)).catch(() => null));
+      // Loaded first, with the time a load gets: the timing is of an answer, and a cold model's load would otherwise
+      // count against it (and be dropped when it ran out). A model that won't load leaves the answer to the hardware.
+      if (!timed.has(key)) timed.set(key, llm.load(cfg).then(() => machine.replySeconds(cfg, prompt, (o) => llm.chat(o, cfg))).catch(() => null));
       seconds = await timed.get(key);
       if (seconds == null) timed.delete(key);
     }

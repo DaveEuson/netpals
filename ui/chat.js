@@ -31,6 +31,9 @@ function add(m) {
   if (m.file) { // the thumbnail arrives on its own, so a log full of pictures opens at once
     const img = el("img", "pic", null, { alt: m.file.replace(/^\d+-/, ""), title: "Open the picture" });
     api.invoke("pic:thumb", m.file).then((src) => { img.src = src; });
+    // It grows the log after it's been scrolled: if the log was at the bottom before it did, keep it there, or the
+    // next message lands out of sight.
+    img.onload = () => { if (log.scrollHeight - log.scrollTop - log.clientHeight - img.offsetHeight < 40) log.scrollTop = log.scrollHeight; };
     img.onclick = () => api.invoke("file:open", m.file); body.append(img);
   }
   if (m.text) body.append(el("span", "text", faces(m.text)));

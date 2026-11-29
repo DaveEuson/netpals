@@ -17,6 +17,8 @@ t.run(async () => {
   check(mine.role === "me" && /icon\.png$/.test(mine.file) && fs.existsSync(path.join(db.dir, "files", mine.file)), "it's copied into the data folder");
   check(await until(() => js(chat, "document.querySelector('.msg.me img.pic')?.naturalWidth > 0"), 3000), "and shows as a thumbnail");
   check(await until(() => db.lastMessages(gordo.id, 1)[0].role === "buddy", 10_000), "Gordon answers it");
+  await sleep(300);
+  check(await js(chat, "(() => { const l = document.getElementById('log'); return l.scrollHeight - l.scrollTop - l.clientHeight < 2; })()"), "and the window stays scrolled down to his answer, below the picture");
   check((await js(chat, `api.invoke("pic:thumb", ${JSON.stringify(mine.file)})`)).startsWith("data:image/png"), "a window can ask for a thumbnail on its own");
   const r2 = await send(chat, gordo.id, path.join(ROOT, "README.md"));
   check(!r2.ok && /png or jpg/.test(r2.error), "other files are refused");
@@ -24,6 +26,11 @@ t.run(async () => {
   check(!r3.ok && /png or jpg/.test(r3.error), "so are bmp, gif and webp, which Electron can't decode");
   const r4 = await send(chat, gordo.id, path.join(ROOT, "no-such-file.png"));
   check(!r4.ok, "a file that's gone is an error in the window, not a crash");
+  const fake = path.join(require("os").tmpdir(), `netpals-not-a-picture-${process.pid}.jpg`);
+  fs.writeFileSync(fake, "RIFF\0\0\0\0WEBPVP8 not a jpeg at all");
+  const r5 = await send(chat, gordo.id, fake);
+  fs.rmSync(fake, { force: true });
+  check(!r5.ok && /can't be opened/.test(r5.error || ""), `a picture that isn't what its name says is refused, not sent blank (${r5.error})`);
   chat.reload(); await sleep(800);
   check(await until(() => js(chat, "[...document.querySelectorAll('img.pic')].every((i) => i.naturalWidth > 0)"), 3000), "reopening the window brings the thumbnails back");
   await snap(chat, "pictures.png");

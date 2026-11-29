@@ -33,6 +33,21 @@ const dates = (list) => list.map((e) => `${e.start.getDate()}@${e.start.getHours
   check(old.length === 31, `a daily event from 2015 shows up every day in March 2026 (${old.length})`);
   const odd = march([["SUMMARY:a", "DTSTART:20260302T090000", "RRULE:FREQ=WEEKLY;INTERVAL=-1;BYDAY=XX"], ["SUMMARY:b", "DTSTART:20260310T090000", "RRULE:FREQ=MONTHLY"]]);
   check(dates(odd) === "2@9 9@9 10@9 16@9 23@9 30@9", `nonsense in a rule doesn't hang it, and a monthly one counts once (${dates(odd)})`);
+  const dashed = march([["SUMMARY:Bins", "DTSTART;VALUE=DATE:2026-03-02", "RRULE:FREQ=WEEKLY"], ["SUMMARY:junk", "DTSTART;VALUE=DATE:2026-0X-02", "RRULE:FREQ=DAILY"]]);
+  check(dates(dashed) === "2@0 9@0 16@0 23@0 30@0", `an all-day date written with dashes is read, and one that isn't a date is dropped instead of repeating forever (${dates(dashed)})`);
+  const reminded = cal.parseICS(ics(["UID:r1", "SUMMARY:Dentist", "DTSTART:20260302T090000", "DTEND:20260302T100000",
+    "BEGIN:VALARM", "ACTION:EMAIL", "SUMMARY:Alarm notification", "UID:alarm-1", "TRIGGER:-PT30M", "END:VALARM"]))[0];
+  check(reminded.title === "Dentist" && reminded.uid === "r1", `a reminder inside the event doesn't rename it or change its id (${reminded.title}, ${reminded.uid})`);
+  const outlook = cal.parseICS(ics(['SUMMARY:Review', 'DTSTART;TZID="(UTC-08:00) Pacific Time (US & Canada)":20260302T090000', 'DTEND;TZID="(UTC-08:00) Pacific Time (US & Canada)":20260302T100000']))[0];
+  check(outlook?.start.getHours() === 9 && outlook.end - outlook.start === 3_600_000, "a time zone name with a colon in quotes doesn't lose the event");
+  const lasting = march([["SUMMARY:Interview", "DTSTART:20260302T140000", "DURATION:PT1H30M"]]);
+  check(lasting[0]?.end - lasting[0]?.start === 90 * 60_000, "an event given a DURATION lasts that long");
+  const twice = march([["SUMMARY:Class", "DTSTART:20260305T180000", "RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=TU,TH"]]);
+  check(dates(twice) === "5@18 17@18 19@18 31@18", `every other Tuesday and Thursday, from a Thursday, counts its weeks from Monday (${dates(twice)})`);
+  const weekdays = march([["SUMMARY:Standup", "DTSTART:20260302T090500", "RRULE:FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR;COUNT=6"]]);
+  check(dates(weekdays) === "2@9 3@9 4@9 5@9 6@9 9@9", `daily on weekdays skips the weekend (${dates(weekdays)})`);
+  const sunday = cal.expand(cal.parseICS(ics(["SUMMARY:Family Sunday", "DTSTART;VALUE=DATE:20261101", "DTEND;VALUE=DATE:20261102", "RRULE:FREQ=WEEKLY"])), day(2026, 11, 9), day(2026, 11, 10));
+  check(sunday.length === 0, "an all-day repeat that started on the day the clocks went back doesn't spill into Mondays");
 
   // ---- today, busy and what buddies are told
   const now = new Date(2026, 2, 10, 14, 30);

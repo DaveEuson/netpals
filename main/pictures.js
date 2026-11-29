@@ -24,6 +24,8 @@ module.exports = function pictures(ctx) {
     const buddy = db.buddy(id);
     if (!buddy || !/\.(png|jpe?g)$/i.test(src)) throw new Error("Pictures only: a png or jpg.");
     if (fs.statSync(src).size > 20e6) throw new Error("That picture is over 20 MB.");
+    // A WebP or HEIC renamed .jpg passes the name check but can't be read: say so now, not with a blank picture.
+    if (nativeImage.createFromPath(src).isEmpty()) throw new Error("That picture can't be opened. Save it as a png or jpg and try again.");
     fs.mkdirSync(FILES(), { recursive: true });
     const file = `${Date.now()}-${path.basename(src).replace(/[^\w.-]/g, "_")}`;
     fs.copyFileSync(src, path.join(FILES(), file));
@@ -41,8 +43,12 @@ module.exports = function pictures(ctx) {
   }));
   ipcMain.handle("file:open", (_e, file) => shell.openPath(path.join(FILES(), path.basename(String(file)))));
 
-  // What the scheduler hands the model: the picture as a JPEG data URL, or null when the model is known to be blind.
-  const picture = async (file) => ((await llm.canSee(ctx.llmCfg())) === false ? null
-    : `data:image/jpeg;base64,${shrink(file, 1024).toJPEG(80).toString("base64")}`);
+  // What the scheduler hands the model: the picture as a JPEG data URL, or null when the model is known to be blind
+  // or the picture can't be read (one sent before Netpals checked).
+  const picture = async (file) => {
+    if ((await llm.canSee(ctx.llmCfg())) === false) return null;
+    const img = shrink(file, 1024);
+    return img.isEmpty() ? null : `data:image/jpeg;base64,${img.toJPEG(80).toString("base64")}`;
+  };
   return { picture };
 };

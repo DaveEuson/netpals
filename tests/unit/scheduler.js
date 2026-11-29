@@ -19,6 +19,8 @@ const check = (ok, label) => { console.log(`${ok ? "PASS" : "FAIL"}  ${label}`);
 const at = (h, m = 0, dayOffset = 1) => { const d = new Date(); d.setDate(d.getDate() + dayOffset); d.setHours(h, m, 0, 0); return d; };
 const sentences = (t) => (t.match(/[\s\S]*?(?:[.!?…]+["')\]]*(?=\s|$)|$)/g) || []).filter((x) => x.trim()).length;
 const questions = (t) => (t.match(/\?+/g) || []).length;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (ok, ms = 5000) => { for (const end = Date.now() + ms; Date.now() < end; await wait(25)) if (ok()) return true; return false; };
 
 (async () => {
   // 1. A simulated day hits each level's target.
@@ -138,6 +140,7 @@ const questions = (t) => (t.match(/\?+/g) || []).length;
   db.updateBuddy(gordo.id, { notes: "" });
   db.addMessage(gordo.id, "me", "my cat pixel knocked my coffee onto the keyboard this morning, whole desk is sticky");
   await forgetful.reply(gordo.id);
+  await wait(50); // the notebook call runs after the reply is out
   check(db.buddy(gordo.id).notes === "Their cat Pixel knocked coffee on the keyboard", `no <note> from the model: a second call keeps the memory anyway (${db.buddy(gordo.id).notes})`);
   let noteAsks = 0;
   const terse = createScheduler({ chat: async ({ system }) => { if (/tiny notebook/.test(system)) noteAsks++; return "ok"; } });
@@ -271,6 +274,81 @@ const questions = (t) => (t.match(/\?+/g) || []).length;
   for (const line of ["hey", "you there", "?"]) { db.addMessage(gordo.id, "me", line); answers.push(burst.reply(gordo.id)); await new Promise((r) => setTimeout(r, 100)); }
   await Promise.all(answers);
   check(burstCalls === 1 && db.lastMessages(gordo.id, 1)[0].text === "ok ok, one at a time", `three quick lines, one answer (${burstCalls})`);
+  // a line sent while they're writing: they start over and answer both, once
+  const heard = [];
+  const writer = createScheduler({ replyPause: 100, chat: async ({ system, messages }) => {
+    if (/tiny notebook/.test(system)) return "NONE";
+    heard.push(JSON.stringify(messages)); await wait(400); return "ha, both good questions";
+  } });
+  db.addMessage(gordo.id, "me", "hey gordon");
+  const writing = writer.reply(gordo.id);
+  await wait(250);
+  db.addMessage(gordo.id, "me", "also, did you see the memo about friday?");
+  const joined = writer.reply(gordo.id);
+  await writing; await joined;
+  check(heard.length === 2 && /memo about friday/.test(heard[1]) && db.lastMessages(gordo.id, 3).map((m) => m.role).join() === "me,me,buddy",
+    `a line sent while they write gets answered too, in one reply (${db.lastMessages(gordo.id, 3).map((m) => m.role).join()})`);
+  // a line sent right after their reply shows, while they're still noting something about you, gets its own answer
+  const noter = createScheduler({ replyPause: 100, chat: async ({ system }) => {
+    if (/tiny notebook/.test(system)) { await wait(800); return "Has a dog named Rex"; }
+    return "lol poor rex";
+  } });
+  db.updateBuddy(gordo.id, { notes: "" });
+  db.addMessage(gordo.id, "me", "my dog rex chewed through my laptop charger this morning lol");
+  const first = noter.reply(gordo.id);
+  await until(() => db.lastMessages(gordo.id, 1)[0].role === "buddy");
+  db.addMessage(gordo.id, "me", "ok but seriously what's for lunch?");
+  const second = await noter.reply(gordo.id);
+  check(second && second.id !== (await first)?.id && db.lastMessages(gordo.id, 1)[0].role === "buddy", "a line sent right after their reply isn't lost while they jot a note");
+  check(await until(() => /Rex/.test(db.buddy(gordo.id).notes)), `and the note still lands (${db.buddy(gordo.id).notes})`);
+  // a check-in that crosses your line is dropped, and your line gets the answer
+  let crossed = false;
+  const crosser = createScheduler({ replyPause: 100, chat: async ({ system, messages }) => {
+    if (/tiny notebook/.test(system)) return "NONE";
+    if (!crossed) { crossed = true; await wait(500); return "helloooo earth to you"; }
+    return "so basically my printer exploded";
+  } });
+  db.updateBuddy(gordo.id, { status: "online", nudge: 1 });
+  db.setSettings({ nudges: true, awayMessage: "" });
+  db.addMessage(gordo.id, "me", "hey");
+  const hook = db.addMessage(gordo.id, "buddy", "omg guess what");
+  const nudge = crosser.checkIn(gordo.id, hook.id, at(15, 30));
+  await wait(200);
+  db.addMessage(gordo.id, "me", "what?? tell me");
+  const told = await crosser.reply(gordo.id);
+  check((await nudge) === null && told?.text === "so basically my printer exploded" && db.lastMessages(gordo.id, 2).map((m) => m.role).join() === "me,buddy",
+    "a check-in that crosses your line is dropped, and your line is answered");
+  // a picture the model won't take: the reply goes out with the picture as words, and later replies aren't stuck
+  let refusedErrors = 0;
+  const refuser = createScheduler({ replyPause: 50, onError: () => refusedErrors++, picture: async () => "data:image/jpeg;base64,AAAA", chat: async ({ system, messages }) => {
+    if (/tiny notebook/.test(system)) return "NONE";
+    if (JSON.stringify(messages).includes("image_url")) throw new Error("this model can't take pictures");
+    return "my computer cant open it but sounds cool";
+  } });
+
+  db.addMessage(gordo.id, "me", "", Date.now(), "snap.jpg");
+  const pic = await refuser.reply(gordo.id);
+  check(pic?.text === "my computer cant open it but sounds cool" && refusedErrors === 0, "a picture the model can't take goes as words, and the reply still comes");
+  // removed while writing: nothing is saved for them, and the next buddy doesn't get their number
+  const temp = db.addBuddy({ name: "Temp", screenName: "temp_buddy", emoji: "x", era: 2003, personaPrompt: "A test buddy." });
+  const slow = createScheduler({ replyPause: 50, chat: async ({ system }) => { if (/tiny notebook/.test(system)) return "NONE"; await wait(300); return "hey"; } });
+  db.addMessage(temp, "me", "hello?");
+  const late = slow.reply(temp);
+  await wait(150);
+  db.removeBuddy(temp);
+  check((await late) === null && db.lastMessages(temp, 5).length === 0, "a buddy removed while writing leaves no message behind");
+  const next = db.addBuddy({ name: "Next", screenName: "next_buddy", emoji: "x", era: 2003, personaPrompt: "A test buddy." });
+  check(next > temp, `a new buddy never reuses a removed buddy's number (${temp} -> ${next})`);
+  db.removeBuddy(next);
+  // drifting away while the graphics card is busy: no model call for the away message
+  let driftAsks = 0;
+  const still = createScheduler({ chat: async () => { driftAsks++; return "gone fishin"; }, rand: () => 0.5 });
+  const list = db.buddies(), drifting = list[Math.floor(0.5 * list.length)];
+  db.updateBuddy(drifting.id, { status: "online" });
+  db.setSettings({ gpuAway: true });
+  await still.drift(at(14));
+  check(driftAsks === 0 && db.buddy(drifting.id).status === "away" && db.buddy(drifting.id).statusText === "be right back", "while the graphics card is busy, a buddy drifts away without asking the model");
+  db.setSettings({ gpuAway: false });
   if (process.argv.includes("--live")) {
     const cfg = await llm.detect();
     if (cfg.provider === "openrouter") cfg.apiKey = process.env.OPENROUTER_API_KEY || "";

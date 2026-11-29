@@ -46,18 +46,23 @@ function showProvider() {
   say("", "muted", "test-result"); // a result for the other brain would mislead
 }
 // The models on the chosen server; `prefer` (one just downloaded, maybe listed as name:latest) gets picked if it's there.
+// Asking takes a few seconds when nothing answers, and a download minutes: a brain changed meanwhile is left alone.
+// false when it was.
 async function loadModels(prefer) {
   const host = $("server").value;
   const r = await api.invoke("llm:listLocal", host);
+  if (s.provider !== "local" || $("server").value !== host) return false;
   const models = r?.models || [];
   $("model").replaceChildren(...models.map((m) => new Option(m.b ? `${m.id} (${m.b}B)` : m.id, m.id)));
   if (!models.length) { // still point the brain here, so nothing goes on to wherever it pointed before
     $("model").add(new Option(`nothing answering on ${bare(host)}`, ""));
-    return save({ baseUrl: `${host}/v1` });
+    await save({ baseUrl: `${host}/v1` });
+    return true;
   }
   const want = models.find((m) => m.id === prefer || m.id === `${prefer}:latest`);
   $("model").value = want ? want.id : models.some((m) => m.id === s.model) ? s.model : r.pick || models[0].id;
-  save({ baseUrl: `${host}/v1`, model: $("model").value });
+  await save({ baseUrl: `${host}/v1`, model: $("model").value });
+  return true;
 }
 $("p-local").onchange = () => { save({ provider: "local" }); showProvider(); loadModels(); };
 $("p-or").onchange = () => { save({ provider: "openrouter", baseUrl: OPENROUTER, model: $("or-model").value.trim() }); showProvider(); };
@@ -93,8 +98,8 @@ $("get").onclick = async () => {
   const r = await pullModel(name, $("get-bar"));
   $("get").disabled = false;
   if (!r.ok) return say(r.stopped ? "Stopped. Download it again to pick up where it left off." : r.error, r.stopped ? "muted" : "err", "get-result");
-  await loadModels(name);
-  say(`Downloaded. Your buddies run on ${$("model").value} now.`, "good", "get-result");
+  if (await loadModels(name)) say(`Downloaded. Your buddies run on ${$("model").value} now.`, "good", "get-result");
+  else say(`Downloaded. Pick "On this computer" to use ${name}.`, "good", "get-result");
 };
 $("model").onchange = () => { save({ model: $("model").value }); say("", "muted", "test-result"); };
 $("or-model").onchange = () => save({ model: $("or-model").value.trim() || "google/gemini-2.5-flash" });
