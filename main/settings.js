@@ -10,19 +10,19 @@ const machine = require("../lib/machine");
 const THEME_KEYS = ["win", "panel", "ink", "title", "accent", "them"]; // a theme file: { base, ...these six colors }
 const BASES = ["dialup", "pinstripe", "olive", "silver", "midnight", "bubblegum"];
 const FILTERS = [{ name: "Netpals theme", extensions: ["json"] }];
-// Settings only main sets: the key goes through license:set, away through away:set, the room through room:members,
-// and the rest is bookkeeping. A page asking to set one is ignored.
-const MAIN_ONLY = ["license", "connected", "bounds", "autoAway", "gpuAway", "awayMessage", "awaySince", "awayUntil", "lastAwayText", "lastAwayMinutes",
+// Settings only main sets: away goes through away:set, the room through room:members, and the rest is bookkeeping.
+// A page asking to set one is ignored.
+const MAIN_ONLY = ["connected", "bounds", "autoAway", "gpuAway", "awayMessage", "awaySince", "awayUntil", "lastAwayText", "lastAwayMinutes",
   "lastDropDay", "detect", "chatRoom", "updateSkipped", "lastBuddyId"];
 
 module.exports = function settings(ctx) {
-  const { db, llm, license, attempt, broadcast, wins } = ctx;
+  const { db, llm, attempt, broadcast, wins } = ctx;
 
   // Windows read settings synchronously before they paint. hasEnvKey (and hasEnvClaudeKey) ride along: a key from the
   // environment changes what the key fields say. Keys only reach the windows that edit them (windows.js forWindow).
   ipcMain.on("settings:getSync", (e) => {
     const s = db.settings();
-    e.returnValue = { ...ctx.forWindow(ctx.keyOf(e.sender), s), hasEnvKey: Boolean(process.env.OPENROUTER_API_KEY), hasEnvClaudeKey: Boolean(process.env.ANTHROPIC_API_KEY), licensedTo: ctx.licensedTo(s), buyUrl: license.BUY_URL,
+    e.returnValue = { ...ctx.forWindow(ctx.keyOf(e.sender), s), hasEnvKey: Boolean(process.env.OPENROUTER_API_KEY), hasEnvClaudeKey: Boolean(process.env.ANTHROPIC_API_KEY),
       localHosts: llm.LOCAL_HOSTS, recommended: llm.RECOMMENDED, claudeModels: llm.CLAUDE_MODELS, openrouter: llm.OPENROUTER, openrouterModel: llm.OPENROUTER_MODEL,
       cloud: Object.fromEntries(Object.entries(llm.CLOUD).map(([id, c]) => [id, { name: c.name, maker: c.maker, models: c.models, keys: c.keys, hint: c.hint, key: c.key,
         env: c.env, hasEnvKey: Boolean(process.env[c.env]) }])),
@@ -124,7 +124,6 @@ module.exports = function settings(ctx) {
     return { says: weather.say(await weather.load(String(place).trim(), { fresh: true })) };
   }));
   ipcMain.handle("fieldy:check", attempt(async (_e, raw) => {
-    if (!ctx.licensedTo()) throw new Error("Fieldy comes with Netpals Plus.");
     const key = String(raw || "").trim();
     if (!key) throw new Error("Paste your key from Developer Settings in the Fieldy app.");
     const [{ email }, list] = await Promise.all([fieldy.me(key), fieldy.load(key, { fresh: true })]);

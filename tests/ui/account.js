@@ -85,16 +85,11 @@ t.run(async () => {
     await set(pr, { nudge: false }); await sleep(300);
     pr.close();
 
-    const key = t.plusKey("Account Test");
-    if (!key) skip("a fourth buddy needs a Plus key; this machine can't sign one");
-    else {
-      db.setSettings({ license: key });
-      const ab = await open(main, "addbuddy");
-      await click(ab, "tab-manual"); await sleep(200);
-      await set(ab, { "m-name": "Kev", "m-sn": "kickflip_kev01", "m-persona": "A skater kid who can't sit still.", "m-nudge": true });
-      await click(ab, "ok");
-      check(await until(() => buddy("kickflip_kev01")?.nudge === 1, 3000), "Add Buddy's check-in switch is saved on the new buddy");
-    }
+    const ab = await open(main, "addbuddy");
+    await click(ab, "tab-manual"); await sleep(200);
+    await set(ab, { "m-name": "Kev", "m-sn": "kickflip_kev01", "m-persona": "A skater kid who can't sit still.", "m-nudge": true });
+    await click(ab, "ok");
+    check(await until(() => buddy("kickflip_kev01")?.nudge === 1, 3000), "Add Buddy's check-in switch is saved on the new buddy");
   }
 
   if (PHASE === "signon") {

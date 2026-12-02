@@ -12,8 +12,7 @@ away, remember what you tell them, and check in if you leave them hanging. Every
 
 ## Get it
 
-Everything is on the [latest release](https://github.com/DaveEuson/netpals/releases/latest). Netpals is free; Plus
-keys are free for now too (see [Netpals Plus](#netpals-plus)).
+Everything is on the [latest release](https://github.com/DaveEuson/netpals/releases/latest). Netpals is free.
 
 **Windows 10 or 11 (64-bit):** download `Netpals-Setup-<version>.exe` and run it. The installer isn't code-signed
 yet, so Windows says "Windows protected your PC" the first time: choose **More info**, then **Run anyway**.
@@ -90,7 +89,7 @@ Setup walks through everything in five steps, a minute or two in all:
    can't be used: those plans only work in their makers' own apps, and Netpals needs an API key, billed by use.
 4. **Your day**: a calendar link and your town, both optional.
 5. **How it feels**: how often buddies IM you, quiet hours, a theme, sounds, notifications, starting with your
-   computer, signing on automatically, and a Netpals Plus key if you have one.
+   computer and signing on automatically.
 
 All of it is in Setup later. Press **Sign On** and it dials up:
 
@@ -126,7 +125,7 @@ buddies sign on one by one, with a door sound each:
 - **Buddy Info** (click a buddy's name in their IM window) shows their profile and what they remember about you.
   **Edit…** changes anything about them, **Forget all this** clears their memory, and **Lives in** picks the year
   their slang comes from, 1985 to now, or **Today**.
-- **Add** makes a new buddy: build one yourself, or (with Plus) **Randomize** one from a one-line vibe.
+- **Add** makes a new buddy: build one yourself, or **Randomize** one from a one-line vibe.
 - **Save…** in an IM window writes the conversation to a text file.
 - **Your day**, in Setup, lets buddies know what's going on. Each part is off until you fill it in, and **Check it**
   shows exactly what buddies are told.
@@ -134,15 +133,15 @@ buddies sign on one by one, with a door sound each:
     secret iCal link (Google Calendar: Settings, your calendar, **Secret address in iCal format**; Outlook: Settings,
     Calendar, Shared calendars, **Publish a calendar**). No sign-in.
   - **Weather:** type your town or postal code and buddies know it's raining where you are. Free, from Open-Meteo.
-  - **Fieldy** (Plus): if you wear a [Fieldy](https://fieldy.ai), paste the key from Developer Settings in the Fieldy
+  - **Fieldy:** if you wear a [Fieldy](https://fieldy.ai), paste the key from Developer Settings in the Fieldy
     app and buddies know what you talked about today ("how was lunch with Sam?"). Titles and Fieldy's summaries only,
     never transcripts, and only with a model on your computer.
 - **Closing the Buddy List** asks whether to keep Netpals running in the tray (the menu bar on a Mac), where you stay
   signed on and the icon blinks when an IM is waiting, or to quit. Tick **Don't ask again** to keep your answer;
   **Closing the Buddy List** in Setup changes it. Right-click the tray icon for **Sign Off** (back to Sign On) or
   **Exit**.
-- **More than one screen name.** Each has its own buddies, chats, profile and day; a new one starts with the brain,
-  Plus key and theme of the one you were on. At Sign On, pick any of them from the list, or **New screen name…** for
+- **More than one screen name.** Each has its own buddies, chats, profile and day; a new one starts with the brain
+  and theme of the one you were on. At Sign On, pick any of them from the list, or **New screen name…** for
   setup. Netpals starts on whichever signed on last.
 - **New versions.** Once a day Netpals asks GitHub whether a newer version is out, and if one is, the Buddy List says
   so with a **Get it** link. **Not now** skips that version. **About Netpals** in Setup turns the check off.
@@ -161,19 +160,6 @@ red and yellow window buttons on the left, and a default button that gently puls
 Windows too.
 
 ![The Buddy List and an IM in Pinstripe](docs/images/mac.png)
-
-## Netpals Plus
-
-| Free | Plus, free for now |
-|---|---|
-| As many buddies as you like, built by hand | Randomize: a whole buddy from a one-line vibe |
-| IMs, Buddy Chat, away messages, check-ins, pictures | Everything in Free |
-| Dial-Up, Pinstripe and Midnight themes | Every theme, custom colors and theme files |
-| Your day: calendar and weather | Your day with Fieldy too |
-
-Ask for a free key on the [request form](https://tally.so/r/WJrk4L) (Setup links to it too); it's emailed to you
-within a day. Paste it in **Setup** under **Netpals Plus** and press **Unlock**. Keys are checked on your computer;
-nothing is sent anywhere.
 
 ## Your privacy
 

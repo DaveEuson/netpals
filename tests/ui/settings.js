@@ -5,8 +5,7 @@ const fs = require("fs");
 const { BrowserWindow } = require("electron");
 const t = require("../harness");
 const { db, check, skip, js, sleep, until, click, text, open, snap, files, OUT } = t;
-const key = t.plusKey("Settings Test");
-const main = t.start({ ...t.ACCOUNT, license: key || "" });
+const main = t.start({ ...t.ACCOUNT });
 const pick = (w, id, v) => js(w, `(() => { const e = document.getElementById(${JSON.stringify(id)}); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event('change')); })()`);
 
 t.run(async () => {
@@ -36,26 +35,23 @@ t.run(async () => {
   check((await js(list, "document.documentElement.className")) === "th-midnight", "a theme change repaints the Buddy List at once");
   await snap(st, "settings-midnight.png");
 
-  if (!key) skip("custom colors and theme files are Plus; this machine can't sign a key");
-  else {
-    await pick(st, "theme", "custom"); await sleep(400);
-    const seeded = db.settings().customTheme;
-    check(seeded?.base === "midnight" && seeded.win === "#1f2433" && seeded.title === "#1c2c5e", "a custom theme starts from the one on screen");
-    await js(st, "(() => { const e = document.getElementById('c-title'); e.value = '#7a1fa2'; e.dispatchEvent(new Event('input')); })()"); await sleep(400);
-    check((await js(list, "document.documentElement.style.getPropertyValue('--title')")).includes("#7a1fa2"), "dragging a color repaints the Buddy List's title bar");
-    files.save = path.join(OUT, "saved-theme.json");
-    await click(st, "save-theme"); await sleep(400);
-    const saved = JSON.parse(fs.readFileSync(files.save, "utf8"));
-    check(saved.title === "#7a1fa2" && saved.base === "midnight", "Save theme file writes the colors");
-    files.open = path.join(OUT, "gift.json");
-    fs.writeFileSync(files.open, JSON.stringify({ base: "bubblegum", win: "#FFF4D6", panel: "#ffffff", ink: "#3a2a10", title: "#d2691e", accent: "#8b4513", them: "#b22222" }));
-    await click(st, "load-theme"); await sleep(500);
-    check(db.settings().customTheme.title === "#d2691e" && (await js(st, "document.getElementById('c-win').value")) === "#fff4d6", "Load theme file applies a friend's theme");
-    files.open = path.join(OUT, "bad.json");
-    fs.writeFileSync(files.open, JSON.stringify({ win: "red" }));
-    await click(st, "load-theme"); await sleep(400);
-    check(/isn't a Netpals theme/.test(await text(st, "file-result")), "a file that isn't a theme is refused");
-  }
+  await pick(st, "theme", "custom"); await sleep(400);
+  const seeded = db.settings().customTheme;
+  check(seeded?.base === "midnight" && seeded.win === "#1f2433" && seeded.title === "#1c2c5e", "a custom theme starts from the one on screen");
+  await js(st, "(() => { const e = document.getElementById('c-title'); e.value = '#7a1fa2'; e.dispatchEvent(new Event('input')); })()"); await sleep(400);
+  check((await js(list, "document.documentElement.style.getPropertyValue('--title')")).includes("#7a1fa2"), "dragging a color repaints the Buddy List's title bar");
+  files.save = path.join(OUT, "saved-theme.json");
+  await click(st, "save-theme"); await sleep(400);
+  const saved = JSON.parse(fs.readFileSync(files.save, "utf8"));
+  check(saved.title === "#7a1fa2" && saved.base === "midnight", "Save theme file writes the colors");
+  files.open = path.join(OUT, "gift.json");
+  fs.writeFileSync(files.open, JSON.stringify({ base: "bubblegum", win: "#FFF4D6", panel: "#ffffff", ink: "#3a2a10", title: "#d2691e", accent: "#8b4513", them: "#b22222" }));
+  await click(st, "load-theme"); await sleep(500);
+  check(db.settings().customTheme.title === "#d2691e" && (await js(st, "document.getElementById('c-win').value")) === "#fff4d6", "Load theme file applies a friend's theme");
+  files.open = path.join(OUT, "bad.json");
+  fs.writeFileSync(files.open, JSON.stringify({ win: "red" }));
+  await click(st, "load-theme"); await sleep(400);
+  check(/isn't a Netpals theme/.test(await text(st, "file-result")), "a file that isn't a theme is refused");
 
   // Some desktops won't keep any window on top (Wallpaper Engine, some remote sessions): only judge the app where it can work.
   const probe = new BrowserWindow({ width: 100, height: 100, show: true, frame: false });

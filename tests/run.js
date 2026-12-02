@@ -11,8 +11,6 @@ const electron = require("electron"); // under node, this is the path to Electro
 const fakeModel = require("./fake-model");
 
 const TESTS = [
-  { name: "license", node: "unit/license.js" },
-  { name: "keys", node: "unit/keys.js" },
   { name: "keep", node: "unit/keep.js" },
   { name: "calendar", node: "unit/calendar.js" },
   { name: "weather", node: "unit/weather.js" },
@@ -29,7 +27,7 @@ const TESTS = [
   { name: "wizard", electron: "ui/wizard.js" },
   { name: "names", electron: "ui/names.js", phases: ["first", { phase: "signedoff", args: ["--signed-off"] }, "third"] },
   { name: "connect", electron: "ui/connect.js" },
-  { name: "plus", electron: "ui/plus.js" },
+  { name: "add-buddy", electron: "ui/addbuddy.js" },
   { name: "list", electron: "ui/list.js" },
   { name: "mute", electron: "ui/mute.js" },
   { name: "away", electron: "ui/away.js" },

@@ -184,27 +184,6 @@ dayPart("wx", "weatherPlace", "weather:check", (r) => told(r.says));
 dayPart("fy", "fieldyKey", "fieldy:check", (r) => `Connected${r.email ? ` as ${r.email}` : ""}. ${r.today ? `Buddies are told: "${r.says}"` : "Nothing recorded today yet."}` +
   (r.local ? "" : " They'll only hear it once your brain is on this computer."));
 
-// ---- Netpals Plus --------------------------------------------------------------------------
-// Free gets Dial-Up, Pinstripe and Midnight. A key unlocks the other presets, custom colors, theme files and Fieldy
-// (main gates buddies, and Fieldy again).
-const FREE_THEMES = ["dialup", "pinstripe", "midnight"];
-function showPlus() {
-  $("plus-status").textContent = s.licensedTo ? `Licensed to ${s.licensedTo}. Thanks for supporting Netpals!`
-    : "You're on the free version: as many buddies as you like, and the Dial-Up, Pinstripe and Midnight themes. Plus adds Randomize, every theme and Fieldy.";
-  $("plus-entry").hidden = Boolean(s.licensedTo);
-  $("plus-buy").hidden = !s.buyUrl || Boolean(s.licensedTo); $("buy").dataset.href = s.buyUrl;
-  for (const o of $("theme").options) o.disabled = !s.licensedTo && !FREE_THEMES.includes(o.value);
-  $("load-theme").disabled = !s.licensedTo;
-  $("fy").disabled = $("fy-check").disabled = !s.licensedTo;
-}
-$("unlock").onclick = async () => {
-  const r = await api.invoke("license:set", $("license").value);
-  if (!r.ok) return say(r.error, "err", "plus-result");
-  s.licensedTo = r.name;
-  showPlus();
-  say("Unlocked. Enjoy!", "good", "plus-result");
-};
-
 // ---- storage -------------------------------------------------------------------------------
 const size = (bytes) => (bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1e3))} KB`);
 api.invoke("storage:get").then((u) => {
@@ -236,6 +215,5 @@ $("claude-key").value = s.claudeKey;
 fillYou(s); fillQuiz(s);
 showProvider();
 showCustom();
-showPlus();
 if (s.provider === "local") loadModels();
 if (CLOUD[s.provider]) loadCloud();

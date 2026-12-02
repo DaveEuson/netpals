@@ -5,7 +5,7 @@ const { app, BrowserWindow, dialog, nativeTheme, screen } = require("electron");
 
 const ROOT = path.join(__dirname, "..");
 const SIGNED_OFF = "--signed-off"; // started again by Sign Off: Sign On, even with auto-login
-const SECRETS = ["apiKey", "claudeKey", "openaiKey", "geminiKey", "fieldyKey", "calendarUrl", "passHash", "license"];
+const SECRETS = ["apiKey", "claudeKey", "openaiKey", "geminiKey", "fieldyKey", "calendarUrl", "passHash"];
 const EDITORS = ["settings", "welcome"]; // the windows that edit those
 // [width, height, resizable]
 const SIZE = {
@@ -62,7 +62,7 @@ module.exports = function windows(ctx) {
     return w;
   }
 
-  // Settings that unlock something (the OpenRouter, Claude, ChatGPT, Gemini and Fieldy keys, the calendar's secret link, the Plus key)
+  // Settings that unlock something (the OpenRouter, Claude, ChatGPT, Gemini and Fieldy keys, the calendar's secret link)
   // and the password's hash go only to the two windows that edit them: Setup and the setup wizard. Every other window
   // gets settings without them, so a page that goes wrong has nothing to give away. key: a wins key ("chat:3").
   const forWindow = (key, s) => (EDITORS.includes(String(key).split(":")[0]) ? s : Object.fromEntries(Object.entries(s).filter(([k]) => !SECRETS.includes(k))));

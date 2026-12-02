@@ -199,16 +199,7 @@ function fillTouches() {
   }
   $("t-auto").checked = t.autoLogin;
   if (/Mac/.test(navigator.userAgent)) $("t-startup-label").textContent = "Start Netpals when you log in";
-  if (t.licensedTo) say(`Plus is on, for ${t.licensedTo}. Thanks!`, "good", "t-plus");
-  $("t-buy").hidden = !t.buyUrl || Boolean(t.licensedTo);
-  $("t-buy").dataset.href = t.buyUrl;
 }
-$("t-unlock").onclick = async () => {
-  const r = await window.api.invoke("license:set", $("t-license").value);
-  if (!r.ok) return say(r.error, "err", "t-plus");
-  $("t-license").value = "";
-  say(`Plus is on, for ${r.name}. Thanks!`, "good", "t-plus");
-};
 
 // Buddy rows are built with textContent: names and personas can be model-written.
 window.api.invoke("buddies:list").then((list) => {
@@ -245,7 +236,7 @@ function go(to) {
 $("back").onclick = () => go(STEPS[STEPS.indexOf(step) - 1]);
 document.onkeydown = (e) => {
   if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
-  $({ cal: "cal-check", wx: "wx-check", "t-license": "t-unlock" }[e.target.id] || "signon").click();
+  $({ cal: "cal-check", wx: "wx-check" }[e.target.id] || "signon").click();
 };
 
 $("signon").onclick = async () => {

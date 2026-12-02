@@ -35,15 +35,14 @@ npm run reset-password
 | `lib/context.js` | What every buddy reads as "what you know about their day" (Setup's Your day), and whether a meeting's on |
 | `lib/calendar.js` | Reading a calendar's secret iCal link: repeats, skipped and moved ones, what's on now, what buddies are told |
 | `lib/weather.js` | The weather where you are, from Open-Meteo (no key); `NETPALS_WEATHER` points it elsewhere |
-| `lib/fieldy.js` | Today's conversation titles and summaries from Fieldy's public API (Plus, local brains only); `NETPALS_FIELDY` points it elsewhere |
+| `lib/fieldy.js` | Today's conversation titles and summaries from Fieldy's public API (local brains only); `NETPALS_FIELDY` points it elsewhere |
 | `lib/keep.js` | Remembers what a slow fetch returned, so a buddy's answer never waits on the calendar, the weather or Fieldy |
-| `lib/license.js` | Netpals Plus keys (see [SELLING.md](SELLING.md)) |
 | `lib/github.js` | Whether a newer release is out (`NETPALS_UPDATES` points it elsewhere), and the Report a problem link |
 | `lib/gpu.js` | How busy the graphics card is (nvidia-smi, Windows' GPU counters, or ioreg on Apple Silicon), and when that means going away or coming back; `NETPALS_GPU` stands in a number for the card |
 | `ui/` | One HTML page and script per window; `chrome.js` and `xp.css` are shared by all of them |
 | `preload.js` | The whole renderer-to-main surface |
 | `tests/` | The test runner, the harness the window tests share, a fake model, and the tests |
-| `scripts/` | Model checks, the smoke test, icons, sounds, license keys |
+| `scripts/` | Model checks, the smoke test, icons, sounds |
 
 Model and user text only ever reaches a page through `textContent`. Windows never navigate away from their own page
 or open other windows (`main/windows.js`), and `settings:set` ignores the settings only main may change.
@@ -54,8 +53,8 @@ or open other windows (`main/windows.js`), and `settings:set` ignores the settin
 npm test
 ```
 
-The license, calendar, weather, Fieldy, Claude, OpenRouter, model loading, ChatGPT and Gemini, machine, GitHub, graphics card and scheduler checks, then a window test for each part of the app
-(setup and sign-on, the setup wizard, several screen names, Connecting, Plus, the Buddy List, Away, going away while the graphics card is busy, closing the Buddy List, IMs, pictures, Buddy Chat, Setup, getting a model, Your
+The calendar, weather, Fieldy, Claude, OpenRouter, model loading, ChatGPT and Gemini, machine, GitHub, graphics card and scheduler checks, then a window test for each part of the app
+(setup and sign-on, the setup wizard, several screen names, Connecting, Add Buddy, the Buddy List, Away, going away while the graphics card is busy, closing the Buddy List, IMs, pictures, Buddy Chat, Setup, getting a model, Your
 day, the Claude brain, the ChatGPT and Gemini brains, window polish, one copy at a time, security, new versions and Report a problem).
 Each runs the real `main.js` under Electron in a throwaway data folder, with windows off-screen, against
 `tests/fake-model.js`: an OpenAI-compatible stand-in that answers in milliseconds and misbehaves on request
@@ -108,8 +107,6 @@ set in your environment, to make one mp3 per line and a music bed in `tests/out/
 already there, `--redo` spends credits again, `--voice "Jessica"` picks another), and `demo-clip.js` then mixes them in
 (`--no-voice` leaves them out). Each line's start time is set by hand in `demo-voice.js` against the frame durations in
 `tests/ui/demo.js`, so changing a frame's length means moving its lines.
-
-Checks that need the seller's signing key (unlocking Plus) skip on machines that don't have it.
 
 ## Picking a brain
 

@@ -32,14 +32,14 @@ t.run(async () => {
   check(saved === false && !fs.existsSync(target), "a page can't choose where a conversation is saved");
 
   const hash = db.settings().passHash;
-  await js(chat, `api.invoke("settings:set", { license: "made-up", connected: false, awayMessage: "hacked", theme: "midnight" })`);
+  await js(chat, `api.invoke("settings:set", { connected: false, awayMessage: "hacked", theme: "midnight" })`);
   const s = db.settings();
-  check(s.license === "" && s.connected === true && s.awayMessage === "" && s.theme === "midnight" && s.passHash === hash,
+  check(s.connected === true && s.awayMessage === "" && s.theme === "midnight" && s.passHash === hash,
     "settings:set ignores what only main sets, and still saves the rest");
 
   // Keys reach only Setup (and the setup wizard): not the Buddy List, an IM window, or anything they're sent later.
   db.setSettings({ apiKey: "sk-or-secret", claudeKey: "sk-ant-secret", fieldyKey: "sk-fieldy-secret", calendarUrl: "https://example.com/private/basic.ics" });
-  const SECRET = /sk-or-secret|sk-ant-secret|sk-fieldy-secret|private\/basic\.ics|"passHash"|"license"/;
+  const SECRET = /sk-or-secret|sk-ant-secret|sk-fieldy-secret|private\/basic\.ics|"passHash"/;
   check(!SECRET.test(JSON.stringify(await js(list, "api.settingsSync()"))) && !SECRET.test(JSON.stringify(await js(chat, "api.settingsSync()"))),
     "the Buddy List and an IM window read settings without keys, the calendar link or the password's hash");
   await js(list, "window.heard = []; api.on('settings', (n) => window.heard.push(n))");

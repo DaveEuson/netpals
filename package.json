@@ -12,8 +12,6 @@
     "check:llm": "node scripts/check-llm.js",
     "check:scheduler": "node tests/run.js scheduler",
     "reset-password": "node scripts/reset-password.js",
-    "license": "node scripts/license.js",
-    "check:license": "node tests/unit/license.js",
     "icon": "electron scripts/make-icon.js",
     "dist": "electron-builder --win",
     "dist:mac": "electron-builder --mac",

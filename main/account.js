@@ -1,17 +1,17 @@
 // main/account.js — you: your screen name and password, more than one screen name on a computer, signing on (the
-// dial-up, then your buddies), the Netpals Plus key, and going away by yourself when you leave the computer or another
-// program keeps the graphics card busy.
+// dial-up, then your buddies), and going away by yourself when you leave the computer or another program keeps the
+// graphics card busy.
 const crypto = require("crypto");
 const { app, ipcMain, powerMonitor } = require("electron");
 const accounts = require("../lib/accounts");
 const gpu = require("../lib/gpu");
 
-// What a new screen name starts with from the one you were on: the brain (and its keys), Plus and the look. Buddies,
+// What a new screen name starts with from the one you were on: the brain (and its keys) and the look. Buddies,
 // chats, your profile and your day are its own.
-const CARRY = ["provider", "baseUrl", "model", "apiKey", "claudeKey", "openaiKey", "geminiKey", "detect", "license", "theme", "darkWithSystem", "customTheme"];
+const CARRY = ["provider", "baseUrl", "model", "apiKey", "claudeKey", "openaiKey", "geminiKey", "detect", "theme", "darkWithSystem", "customTheme"];
 
 module.exports = function account(ctx) {
-  const { db, license, attempt, broadcast, openWindow, wins } = ctx;
+  const { db, attempt, broadcast, openWindow, wins } = ctx;
   let leaving = false;
   app.on("before-quit", () => { leaving = true; });
 
@@ -51,15 +51,6 @@ module.exports = function account(ctx) {
   ctx.onClosed = (kind) => {
     if (kind === "welcome" && !leaving && !signedOn && !wins.has("connect") && !wins.has("signon") && others().length) back();
   };
-
-  // ---- Netpals Plus: a key adds Randomize (checked in buddies), every theme (checked in Setup) and Fieldy. Free has
-  // as many buddies as you like.
-  const licensedTo = (s = db.settings()) => { const l = license.verify(s.license); return l ? l.name || l.email || "you" : ""; };
-  ipcMain.handle("license:set", attempt((_e, key) => {
-    if (!license.verify(key)) throw new Error("That key doesn't check out. Copy the whole thing from your receipt.");
-    db.setSettings({ license: String(key).replace(/\s+/g, "") });
-    return { name: licensedTo() };
-  }));
 
   // ---- the password is kept only as a salted scrypt hash. It locks the Sign On window; it doesn't encrypt anything.
   const hashPassword = (pw, salt = crypto.randomBytes(16).toString("hex")) => `${salt}:${crypto.scryptSync(String(pw), salt, 32).toString("hex")}`;
@@ -164,5 +155,5 @@ module.exports = function account(ctx) {
     broadcast("settings", db.settings());
   });
 
-  return { licensedTo, signOn, isSignedOn: () => signedOn, idleCheck, gpuCheck, noteScreenName };
+  return { signOn,isSignedOn: () => signedOn, idleCheck, gpuCheck, noteScreenName };
 };

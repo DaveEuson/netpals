@@ -1,6 +1,6 @@
 // main.js — Netpals' main process. The parts live in main/, each registering the IPC channels for what it does:
 //   windows   opening windows, where they were left, broadcast()     menus     the tray, the macOS menu bar, right-click
-//   pictures  sending a picture, thumbnails                          account   password, signing on, Plus, away
+//   pictures  sending a picture, thumbnails                          account   password, signing on, away
 //   buddies   the list, adding, IMs, Buddy Chat, notifications       settings  Setup, the brain, theme files
 //   storage   how much room Netpals takes, a warning when the disk is nearly full
 //   updates   whether a newer Netpals is out, and Report a problem
@@ -37,7 +37,6 @@ if (!app.requestSingleInstanceLock()) {
 if (process.argv.includes(RESET)) resetPassword();
 const db = require("./lib/db");
 const llm = require("./lib/llm");
-const license = require("./lib/license");
 const prompts = require("./lib/prompts");
 const { createScheduler } = require("./lib/scheduler");
 
@@ -69,7 +68,7 @@ const llmCfg = (s = db.settings()) => {
 
 // What the parts share. Each adds what it offers; anything used later (the scheduler, the tray) is looked up on ctx
 // when it's called, so the order only matters for what runs while loading.
-const ctx = { db, llm, license, prompts, attempt, llmCfg };
+const ctx = { db, llm, prompts, attempt, llmCfg };
 for (const part of [require("./main/windows"), require("./main/menus"), require("./main/pictures"), require("./main/account"),
   require("./main/buddies"), require("./main/settings"), require("./main/storage"), require("./main/updates")]) Object.assign(ctx, part(ctx));
 const { broadcast } = ctx;

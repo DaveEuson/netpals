@@ -63,9 +63,6 @@ if (editId) {
     show("manual"); $("m-name").focus();
   });
 } else {
-  // Randomize is a Plus thing, so the free version opens on Build your own.
-  const plus = Boolean(api.settingsSync().licensedTo);
-  if (!plus) $("tab-random").textContent = "Randomize · Plus";
-  show(plus ? "random" : "manual");
-  $(plus ? "vibe" : "m-name").focus();
+  show("random");
+  $("vibe").focus();
 }

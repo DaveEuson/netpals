@@ -3,7 +3,6 @@
 // muted, and native dialogs are stubbed so nothing ever waits on a click.
 const path = require("path");
 const fs = require("fs");
-const crypto = require("crypto");
 const os = require("os");
 const { app, BrowserWindow, dialog } = require("electron");
 
@@ -26,7 +25,6 @@ process.env.NETPALS_GPU ??= "0";
 // Each test is its own Electron app as far as the single-instance lock goes, so tests never block each other.
 app.setPath("userData", path.join(process.env.NETPALS_DATA || os.tmpdir(), "electron"));
 const db = require(path.join(ROOT, "lib", "db"));
-const license = require(path.join(ROOT, "lib", "license"));
 
 // Dialogs: a message box answers Cancel (or whatever cancelId says); save and open dialogs use `files`, else cancel.
 const files = { save: null, open: null };
@@ -96,17 +94,10 @@ async function signedOn() {
 }
 const buddy = (sn) => db.buddies().find((b) => b.screenName === sn);
 
-// A Plus key, signed with the seller's private key when this machine has it; null elsewhere (Plus checks skip).
-function plusKey(name = "Test Harness") {
-  const pem = path.join(os.homedir(), ".netpals", "license-private.pem");
-  if (!fs.existsSync(pem)) return null;
-  return license.sign({ name, email: "test@example.com", issued: "2026-01-01" }, crypto.createPrivateKey(fs.readFileSync(pem)));
-}
-
 let failed = 0;
 const check = (ok, label) => { console.log(`${ok ? "PASS" : "FAIL"}  ${label}`); if (!ok) failed++; };
 const skip = (label) => console.log(`SKIP  ${label}`);
 const done = () => app.exit(failed ? 1 : 0);
 const run = (fn) => app.whenReady().then(fn).then(done, (e) => { console.log(`FAIL  the test threw: ${e?.stack || e}`); app.exit(1); });
 
-module.exports = { app, BrowserWindow, ROOT, OUT, MODEL, LIVE, db, files, start, ACCOUNT, sleep, js, win, shown, until, click, text, value, vis, set, open, snap, signedOn, buddy, plusKey, check, skip, run };
+module.exports = { app, BrowserWindow, ROOT, OUT, MODEL, LIVE, db, files, start, ACCOUNT, sleep, js, win, shown, until, click, text, value, vis, set, open, snap, signedOn, buddy, check, skip, run };
